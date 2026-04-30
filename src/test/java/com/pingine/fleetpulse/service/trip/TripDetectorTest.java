@@ -2,20 +2,20 @@ package com.pingine.fleetpulse.service.trip;
 
 import com.pingine.fleetpulse.domain.Trip;
 import com.pingine.fleetpulse.persistence.mongo.TelemetryPoint;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import java.time.LocalDateTime;
 import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
+@SpringBootTest
 class TripDetectorTest {
 
-    private final TripDetector detector = new TripDetector();
+    @Autowired
+    private TripDetector detector;
 
     @Test
-    @Disabled("Enable and make this pass.")
     void detectsSingleTripFromIgnitionOnToOff() {
         LocalDateTime t0 = LocalDateTime.parse("2026-04-27T08:00:00");
         List<TelemetryPoint> points = List.of(
@@ -37,7 +37,6 @@ class TripDetectorTest {
     }
 
     @Test
-    @Disabled("Enable and make this pass.")
     void handlesDuplicateTimestamps() {
         LocalDateTime t0 = LocalDateTime.parse("2026-04-27T08:00:00");
         List<TelemetryPoint> points = List.of(

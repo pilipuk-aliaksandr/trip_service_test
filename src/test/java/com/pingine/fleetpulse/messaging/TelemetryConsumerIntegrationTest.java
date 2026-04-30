@@ -25,15 +25,14 @@ import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-
 import java.time.Duration;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(classes = TelemetryConsumerIT.TestApp.class)
+@SpringBootTest(classes = TelemetryConsumerIntegrationTest.TestApp.class)
 @Testcontainers
-class TelemetryConsumerIT {
+class TelemetryConsumerIntegrationTest {
 
     @Configuration
     @EnableAutoConfiguration(exclude = {
