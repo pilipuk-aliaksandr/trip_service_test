@@ -28,9 +28,11 @@ public class TripServiceImpl implements TripService {
 
         List<Trip> trips = tripDetector.detect(points);
 
-        Trip lastTrip = trips.stream()
-                .max(Comparator.comparing(Trip::getEndedAt))
-                .orElseThrow(() -> new TripNotFoundException(vehicleId));
+        if (trips.isEmpty()) {
+            throw new TripNotFoundException(vehicleId);
+        }
+
+        Trip lastTrip = trips.get(trips.size() - 1);
 
         VehicleResponse vehicle = vehicleService.getById(vehicleId);
 
