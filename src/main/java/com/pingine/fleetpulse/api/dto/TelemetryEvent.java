@@ -1,7 +1,6 @@
 package com.pingine.fleetpulse.api.dto;
 
 import lombok.Value;
-
 import java.time.Instant;
 
 @Value

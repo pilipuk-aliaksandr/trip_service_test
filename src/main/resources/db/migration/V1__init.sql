@@ -22,4 +22,5 @@ INSERT INTO drivers (id, full_name, email) VALUES
 INSERT INTO vehicles (id, license_plate, model, vin, driver_id) VALUES
     ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'B-PG-1001', 'Mercedes Actros', 'TESTVIN0000000001', '11111111-1111-1111-1111-111111111111'),
     ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'B-PG-1002', 'MAN TGX',         'TESTVIN0000000002', '22222222-2222-2222-2222-222222222222'),
-    ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'B-PG-1003', 'Volvo FH',        'TESTVIN0000000003', '33333333-3333-3333-3333-333333333333');
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'B-PG-1003', 'Volvo FH',        'TESTVIN0000000003', '33333333-3333-3333-3333-333333333333'),
+    ('test-car-99','TEST-99','Benchmark Vehicle','VIN-BENCHMARK-99','11111111-1111-1111-1111-111111111111');

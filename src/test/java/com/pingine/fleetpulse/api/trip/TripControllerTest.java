@@ -1,23 +1,29 @@
-package com.pingine.fleetpulse.controller.trip;
+package com.pingine.fleetpulse.api.trip;
 
-import com.pingine.fleetpulse.api.TripController;
+import com.pingine.fleetpulse.api.GlobalExceptionHandler;
+import com.pingine.fleetpulse.api.controller.TripController;
 import com.pingine.fleetpulse.api.dto.TripResponse;
 import com.pingine.fleetpulse.api.dto.VehicleResponse;
-import com.pingine.fleetpulse.service.TripService;
-import com.pingine.fleetpulse.service.VehicleNotFoundException;
+import com.pingine.fleetpulse.domain.service.TripService;
+import com.pingine.fleetpulse.exception.ApplicationException;
+import com.pingine.fleetpulse.mapper.ExceptionMapper;
+import com.pingine.fleetpulse.service.BenchmarkService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import java.time.Instant;
 import java.util.List;
+import static com.pingine.fleetpulse.exception.ApplicationExceptionCode.NOT_FOUND_BY_ID;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TripController.class)
+@Import({GlobalExceptionHandler.class, ExceptionMapper.class})
 public class TripControllerTest {
 
     @Autowired
@@ -25,6 +31,9 @@ public class TripControllerTest {
 
     @MockBean
     private TripService tripService;
+
+    @MockBean
+    private BenchmarkService benchmarkService;
 
     @Test
     void returnsLastTrip() throws Exception {
@@ -62,10 +71,10 @@ public class TripControllerTest {
     void returns404WhenVehicleNotFound() throws Exception {
 
         when(tripService.getLastTrip("unknown"))
-                .thenThrow(new VehicleNotFoundException("unknown"));
+                .thenThrow(ApplicationException.create(NOT_FOUND_BY_ID, "unknown"));
 
         mockMvc.perform(get("/api/v1/vehicles/{vehicleId}/last-trip", "unknown"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").exists());
+                .andExpect(jsonPath("$.code").value("NOT_FOUND_VEHICLE"));
     }
 }
