@@ -1,7 +1,7 @@
-package com.pingine.fleetpulse.api;
+package com.pingine.fleetpulse.api.controller;
 
 import com.pingine.fleetpulse.api.dto.VehicleResponse;
-import com.pingine.fleetpulse.service.VehicleService;
+import com.pingine.fleetpulse.service.VehicleServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -17,17 +17,17 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Vehicles")
 public class VehicleController {
 
-    private final VehicleService vehicleService;
+    private final VehicleServiceImpl vehicleServiceImpl;
 
     @GetMapping("/{vehicleId}")
     @Operation(summary = "Get vehicle by id")
     public VehicleResponse getById(@PathVariable String vehicleId) {
-        return vehicleService.getById(vehicleId);
+        return vehicleServiceImpl.getById(vehicleId);
     }
 
     @PostMapping("/{vehicleId}/refresh")
     @Operation(summary = "Refresh vehicle metadata from the vehicle registry")
     public void refresh(@PathVariable String vehicleId) {
-        vehicleService.refresh(vehicleId);
+        vehicleServiceImpl.refresh(vehicleId);
     }
 }

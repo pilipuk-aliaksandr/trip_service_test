@@ -4,7 +4,6 @@ import feign.Retryer;
 import feign.RetryableException;
 import feign.codec.ErrorDecoder;
 import org.springframework.context.annotation.Bean;
-
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 

@@ -16,8 +16,8 @@ import org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -27,12 +27,11 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Duration;
 import java.time.Instant;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(classes = TelemetryConsumerIntegrationTest.TestApp.class)
+@SpringBootTest(classes = TelemetryConsumerIT.TestApp.class)
 @Testcontainers
-class TelemetryConsumerIntegrationTest {
+class TelemetryConsumerIT {
 
     @Configuration
     @EnableAutoConfiguration(exclude = {
@@ -43,7 +42,7 @@ class TelemetryConsumerIntegrationTest {
             RedisRepositoriesAutoConfiguration.class
     })
     @EnableMongoRepositories(basePackageClasses = TelemetryRepository.class)
-    @ComponentScan(basePackageClasses = {TelemetryConsumer.class, RabbitConfig.class, JacksonConfig.class})
+    @Import({TelemetryConsumer.class, RabbitConfig.class, JacksonConfig.class})
     static class TestApp {
     }
 

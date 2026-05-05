@@ -11,7 +11,6 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -37,9 +36,48 @@ public class MongoSeedLoader implements ApplicationRunner {
             log.info("Telemetry collection is not empty, skipping seed.");
             return;
         }
-        List<TelemetryPoint> points = readPoints();
-        telemetryRepository.saveAll(points);
-        log.info("Loaded {} telemetry points from {}", points.size(), RESOURCE_PATH);
+
+        int totalVehicles = 100;
+        int pointsPerVehicle = 2000;
+        int totalSaved = 0;
+
+        List<TelemetryPoint> batch = new ArrayList<>();
+
+        List<TelemetryPoint> filePoints = readPoints();
+        batch.addAll(filePoints);
+
+        if (batch.size() >= 5000) {
+            telemetryRepository.saveAll(batch);
+            totalSaved += batch.size();
+            batch.clear();
+        }
+
+        for (int i = 0; i < totalVehicles; i++) {
+            String vId = "test-car-" + i;
+
+            for (int j = 0; j < pointsPerVehicle; j++) {
+                TelemetryPoint p = new TelemetryPoint();
+                p.setVehicleId(vId);
+                p.setTs(LocalDateTime.now().minusSeconds(j * 30));
+                p.setSpeed(Math.random() * 100);
+                p.setIgnition(p.getSpeed() > 0.5);
+                batch.add(p);
+
+                if (batch.size() >= 5000) {
+                    telemetryRepository.saveAll(batch);
+                    totalSaved += batch.size();
+                    batch.clear();
+                }
+            }
+        }
+
+        if (!batch.isEmpty()) {
+            telemetryRepository.saveAll(batch);
+            totalSaved += batch.size();
+            batch.clear();
+        }
+
+        log.info("Successfully seeded {} telemetry points", totalSaved);
     }
 
     private List<TelemetryPoint> readPoints() throws Exception {

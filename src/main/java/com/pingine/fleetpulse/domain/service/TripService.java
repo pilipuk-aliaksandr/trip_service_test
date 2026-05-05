@@ -1,4 +1,4 @@
-package com.pingine.fleetpulse.service;
+package com.pingine.fleetpulse.domain.service;
 
 import com.pingine.fleetpulse.api.dto.TripResponse;
 

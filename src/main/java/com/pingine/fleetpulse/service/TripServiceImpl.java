@@ -3,13 +3,20 @@ package com.pingine.fleetpulse.service;
 import com.pingine.fleetpulse.api.dto.TripResponse;
 import com.pingine.fleetpulse.api.dto.VehicleResponse;
 import com.pingine.fleetpulse.domain.Trip;
+import com.pingine.fleetpulse.domain.service.TripService;
+import com.pingine.fleetpulse.domain.service.VehicleService;
+import com.pingine.fleetpulse.exception.ApplicationException;
+import com.pingine.fleetpulse.mapper.TripMapper;
 import com.pingine.fleetpulse.persistence.mongo.TelemetryPoint;
 import com.pingine.fleetpulse.persistence.mongo.TelemetryRepository;
 import com.pingine.fleetpulse.service.trip.TripDetector;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import java.util.Comparator;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
+import static com.pingine.fleetpulse.exception.ApplicationExceptionCode.NOT_FOUND_BY_ID;
 
 @Service
 @RequiredArgsConstructor
@@ -18,46 +25,26 @@ public class TripServiceImpl implements TripService {
     private final TelemetryRepository telemetryRepository;
     private final TripDetector tripDetector;
     private final VehicleService vehicleService;
+    private final TripMapper tripMapper;
 
-    private static final int TELEMETRY_LIMIT = 2_000;
+    @Value("${fleet-pulse.telemetry.fetch-limit}")
+    private int TELEMETRY_LIMIT;
 
     @Override
     public TripResponse getLastTrip(String vehicleId) {
+        VehicleResponse vehicle = vehicleService.getById(vehicleId);
+
         List<TelemetryPoint> points =
                 telemetryRepository.findRecentPoints(vehicleId, TELEMETRY_LIMIT);
 
         List<Trip> trips = tripDetector.detect(points);
 
         if (trips.isEmpty()) {
-            throw new TripNotFoundException(vehicleId);
+            throw ApplicationException.create(NOT_FOUND_BY_ID, vehicleId);
         }
 
         Trip lastTrip = trips.get(trips.size() - 1);
 
-        VehicleResponse vehicle = vehicleService.getById(vehicleId);
-
-        return toResponse(lastTrip, vehicle);
-    }
-
-    private TripResponse toResponse(Trip trip, VehicleResponse vehicle) {
-
-        List<TripResponse.PointDto> points = trip.getPoints().stream()
-                .map(p -> TripResponse.PointDto.builder()
-                        .ts(p.getTs())
-                        .lat(p.getLat())
-                        .lon(p.getLon())
-                        .speedKph(p.getSpeedKph())
-                        .build())
-                .collect(java.util.stream.Collectors.toList());
-
-        return TripResponse.builder()
-                .vehicle(vehicle)
-                .startedAt(trip.getStartedAt())
-                .endedAt(trip.getEndedAt())
-                .distanceKm(trip.getDistanceKm())
-                .avgSpeedKph(trip.getAvgSpeedKph())
-                .pointCount(points.size())
-                .points(points)
-                .build();
+        return tripMapper.toResponse(lastTrip, vehicle);
     }
 }
